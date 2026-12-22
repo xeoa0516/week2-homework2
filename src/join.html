@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>회원가입</title>
+<style>
+  :root {
+    --bg: #0b0b0f;
+    --panel: #121218;
+    --line: #26262f;
+    --line-hover: #383845;
+    --text: #ededf2;
+    --muted: #8a8a99;
+    --accent: #7c6cff;
+    --accent-2: #4fd1c5;
+    --error: #ff6b7a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 은은한 그리드 + 글로우 배경 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
+    opacity: .5;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    width: 520px;
+    height: 520px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -60%);
+    background: radial-gradient(circle, rgba(124,108,255,.22), rgba(79,209,197,.08) 45%, transparent 70%);
+    filter: blur(40px);
+    z-index: 0;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 400px;
+    background: rgba(18, 18, 24, .78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 40px 32px 32px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.6);
+    animation: rise .5s cubic-bezier(.2, .8, .2, 1);
+  }
+  @keyframes rise {
+    from { transform: translateY(12px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px -6px rgba(124,108,255,.6);
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    margin-bottom: 6px;
+  }
+  .sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 30px;
+  }
+
+  .field { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input, select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  input::placeholder { color: #55556a; }
+  input:hover, select:hover { border-color: var(--line-hover); }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    background: rgba(124,108,255,.05);
+    box-shadow: 0 0 0 4px rgba(124,108,255,.15);
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%238a8a99' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  select:invalid { color: #55556a; }
+  option { background: var(--panel); color: var(--text); }
+
+  .email-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .email-row input  { flex: 1.1; min-width: 0; }
+  .email-row select { flex: 1;   min-width: 0; }
+  .at {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .field.error input,
+  .field.error select {
+    border-color: var(--error);
+    box-shadow: 0 0 0 4px rgba(255,107,122,.12);
+  }
+  .msg {
+    display: none;
+    font-size: 12.5px;
+    color: var(--error);
+    margin-top: 7px;
+  }
+  .field.error .msg { display: block; animation: fade .2s ease; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(-3px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  button {
+    width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #0b0b0f;
+    background: var(--text);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .12s, background .15s, box-shadow .2s;
+  }
+  button:hover {
+    background: #fff;
+    box-shadow: 0 8px 24px -8px rgba(255,255,255,.35);
+  }
+  button:active { transform: scale(.985); }
+
+  @media (max-width: 480px) {
+    .card { padding: 32px 22px 26px; border-radius: 16px; }
+    .email-row { flex-wrap: wrap; }
+    .email-row input  { flex: 1 1 calc(100% - 24px); }
+    .email-row select { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+  <form class="card" id="joinForm" action="join_proc.php" method="post" novalidate>
+    <div class="logo"></div>
+    <h1>회원가입</h1>
+    <p class="sub">아래 정보를 입력해주세요</p>
+
+    <div class="field">
+      <label for="id">아이디</label>
+      <input type="text" id="id" name="id" placeholder="아이디" autocomplete="username">
+      <p class="msg">아이디를 채워주세요!</p>
+    </div>
+
+    <div class="field">
+      <label for="pw">비밀번호</label>
+      <input type="password" id="pw" name="pw" placeholder="비밀번호" autocomplete="new-password">
+      <p class="msg">암호를 채워주세요!</p>
+    </div>
+
+    <div class="field">
+      <label for="pwCheck">비밀번호 확인</label>
+      <!-- name 없음: 서버로 전송되지 않음 -->
+      <input type="password" id="pwCheck" placeholder="비밀번호 확인" autocomplete="new-password">
+      <p class="msg">비밀번호가 서로 달라요!</p>
+    </div>
+
+    <div class="field">
+      <label for="userName">닉네임</label>
+      <input type="text" id="userName" name="userName" placeholder="닉네임">
+      <p class="msg">닉네임을 채워주세요!</p>
+    </div>
+
+    <div class="field">
+      <label for="userEmailFirst">이메일</label>
+      <div class="email-row">
+        <input type="text" id="userEmailFirst" name="userEmailFirst" placeholder="이메일 아이디">
+        <span class="at">@</span>
+        <select id="userEmailLast" name="userEmailLast" required>
+          <option value="" selected disabled>선택</option>
+          <option value="naver.com">naver.com</option>
+          <option value="gmail.com">gmail.com</option>
+          <option value="daum.net">daum.net</option>
+          <option value="kakao.com">kakao.com</option>
+        </select>
+      </div>
+      <p class="msg"></p>
+    </div>
+
+    <button type="submit">가입하기</button>
+  </form>
+
+<script>
+  const form = document.getElementById('joinForm');
+
+  function setError(el, on, text) {
+    const field = el.closest('.field');
+    field.classList.toggle('error', on);
+    if (text !== undefined) field.querySelector('.msg').textContent = text;
+  }
+
+  form.addEventListener('submit', (e) => {
+    const id       = document.getElementById('id');
+    const pw       = document.getElementById('pw');
+    const pwCheck  = document.getElementById('pwCheck');
+    const username = document.getElementById('userName');
+    const eFirst   = document.getElementById('userEmailFirst');
+    const eLast    = document.getElementById('userEmailLast');
+
+    let ok = true;
+
+    const idEmpty = id.value.trim() === '';
+    setError(id, idEmpty); if (idEmpty) ok = false;
+
+    const pwEmpty = pw.value === '';
+    setError(pw, pwEmpty); if (pwEmpty) ok = false;
+
+    const pwDiff = pwCheck.value !== pw.value || pwCheck.value === '';
+    setError(pwCheck, pwDiff); if (pwDiff) ok = false;
+
+    const nameEmpty = username.value.trim() === '';
+    setError(username, nameEmpty); if (nameEmpty) ok = false;
+
+    if (eFirst.value.trim() === '') {
+      setError(eFirst, true, '이메일 아이디를 채워주세요!'); ok = false;
+    } else if (!eLast.value) {
+      setError(eLast, true, '이메일 형태를 선택해주세요!'); ok = false;
+    } else {
+      setError(eFirst, false);
+    }
+
+    if (!ok) e.preventDefault();
+  });
+
+  form.querySelectorAll('input, select').forEach(el => {
+    const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(evt, () => el.closest('.field').classList.remove('error'));
+  });
+</script>
+</body>
+</html>

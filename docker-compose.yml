@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    container_name: homework5
+    ports:
+      - "9995:80"
+    volumes:
+      - ./src:/var/www/html
+      - mariadb_data:/var/lib/mysql
+
+volumes:
+  mariadb_data:
